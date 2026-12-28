@@ -166,6 +166,35 @@ describe('S3AccessPointsStack', () => {
             Action: 's3:GetObject',
             Resource: expectedApArn('dl-dev-reporting-ap', '/object/reporting/*'),
           }),
+          Match.objectLike({
+            Sid: 'DenyUnauthorizedPrincipals',
+            Effect: 'Deny',
+            Action: 's3:*',
+          }),
+          Match.objectLike({
+            Sid: 'DenyOutsidePrefixObjects',
+            Effect: 'Deny',
+            Action: 's3:*',
+            NotResource: [
+              expectedApArn('dl-dev-reporting-ap'),
+              expectedApArn('dl-dev-reporting-ap', '/object/reporting/*'),
+            ],
+          }),
+          Match.objectLike({
+            Sid: 'DenyDisallowedActions',
+            Effect: 'Deny',
+            NotAction: ['s3:GetObject', 's3:ListBucket'],
+          }),
+          Match.objectLike({
+            Sid: 'DenyListOutsidePrefix',
+            Effect: 'Deny',
+            Action: 's3:ListBucket',
+            Condition: {
+              StringNotLikeIfExists: {
+                's3:prefix': ['reporting', 'reporting/*'],
+              },
+            },
+          }),
         ]),
       },
     });

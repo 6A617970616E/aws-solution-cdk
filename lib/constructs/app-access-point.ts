@@ -130,7 +130,51 @@ export class AppAccessPoint extends Construct {
               }),
             ]
           : []),
-        // 3. Enforce TLS for all requests through this Access Point.
+        // 3. Explicit Deny guardrails (required in same-account delegation where the bucket policy
+        // allows s3:* via s3:DataAccessPointAccount, and provides defence-in-depth).
+        new iam.PolicyStatement({
+          sid: 'DenyUnauthorizedPrincipals',
+          effect: iam.Effect.DENY,
+          principals: [new iam.AnyPrincipal()],
+          actions: ['s3:*'],
+          resources: [this.accessPointArn, `${this.accessPointArn}/object/*`],
+          conditions: {
+            ArnNotEquals: {
+              'aws:PrincipalArn': this.role.roleArn,
+            },
+          },
+        }),
+        new iam.PolicyStatement({
+          sid: 'DenyOutsidePrefixObjects',
+          effect: iam.Effect.DENY,
+          principals: [new iam.AnyPrincipal()],
+          actions: ['s3:*'],
+          notResources: [this.accessPointArn, `${this.accessPointArn}/object/${normalizedPrefix}/*`],
+        }),
+        new iam.PolicyStatement({
+          sid: 'DenyDisallowedActions',
+          effect: iam.Effect.DENY,
+          principals: [new iam.AnyPrincipal()],
+          notActions: identityActions,
+          resources: [this.accessPointArn, `${this.accessPointArn}/object/*`],
+        }),
+        ...(allowList
+          ? [
+              new iam.PolicyStatement({
+                sid: 'DenyListOutsidePrefix',
+                effect: iam.Effect.DENY,
+                principals: [new iam.AnyPrincipal()],
+                actions: ['s3:ListBucket'],
+                resources: [this.accessPointArn],
+                conditions: {
+                  StringNotLikeIfExists: {
+                    's3:prefix': [normalizedPrefix, `${normalizedPrefix}/*`],
+                  },
+                },
+              }),
+            ]
+          : []),
+        // 4. Enforce TLS for all requests through this Access Point.
         new iam.PolicyStatement({
           sid: 'DenyInsecureTransport',
           effect: iam.Effect.DENY,
