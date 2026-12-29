@@ -6,7 +6,7 @@
 
 | 目录 | 方案说明 | 核心 AWS 服务 |
 | --- | --- | --- |
-| [`s3-datalake-access-points/`](s3-datalake-access-points/) | 共享 S3 Data Lake 多应用前缀隔离与细粒度权限控制（含预置示例对象、每应用专属 S3 Access Point + IAM Role 与端到端验收脚本） | Amazon S3、S3 Access Points、AWS IAM、AWS Lambda (CDK Custom Resource) |
+| [`s3-access-points/`](s3-access-points/) | 共享 S3 Data Lake 多应用前缀隔离与细粒度权限控制（含预置示例对象、每应用专属 S3 Access Point + IAM Role 与端到端验收脚本） | Amazon S3、S3 Access Points、AWS IAM、AWS Lambda (CDK Custom Resource) |
 
 ## 使用方式
 

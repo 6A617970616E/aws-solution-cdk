@@ -1,9 +1,9 @@
 {
-  "name": "s3-datalake-access-points",
+  "name": "s3-access-points",
   "version": "1.0.0",
   "description": "Shared S3 Data Lake with dedicated per-application S3 Access Points using AWS CDK",
   "bin": {
-    "s3-datalake-access-points": "bin/app.js"
+    "s3-access-points": "bin/app.js"
   },
   "scripts": {
     "build": "tsc",
