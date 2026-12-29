@@ -82,6 +82,23 @@ for (const [name, breakIt] of Object.entries(sabotage)) {
   });
 }
 
+// S3 rejects the whole access point policy otherwise ("Conditions do not apply to combination of
+// actions and resources in statement"). Source: servicereference.us-east-1.amazonaws.com/v1/s3/s3.json
+test('access point policies only use actions S3 accepts there', () => {
+  const onAccessPoint = ['s3:ListBucket', 's3:ListBucketVersions']; // both support s3:prefix
+  const onObjects = ['s3:GetObject', 's3:PutObject', 's3:DeleteObject'];
+  for (const name of ['orders', 'billing', 'reports']) {
+    for (const s of accessPoint(pristine, name).Policy.Statement) {
+      if (s.Sid === 'DenyObjectsOutsidePrefix') {
+        assert.equal(s.Condition, undefined);
+        continue;
+      }
+      const allowed = s.Condition ? onAccessPoint : onObjects;
+      for (const action of [s.Action].flat()) assert.ok(allowed.includes(action), action);
+    }
+  }
+});
+
 test('an unrelated error does not count as a denial', async () => {
   const { runChecks } = await load();
   const [r] = await runChecks([{ expect: 'DENY' }], async () => 'ERROR: NoSuchKey');

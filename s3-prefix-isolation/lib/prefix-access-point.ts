@@ -92,10 +92,12 @@ export class PrefixAccessPoint extends Construct {
           notResources: [this.arn, objectsInPrefix],
         }),
         new iam.PolicyStatement({
+          // Only actions that support both an access point resource and s3:prefix belong here;
+          // S3 rejects the whole policy otherwise (s3:ListBucketMultipartUploads has neither).
           sid: 'DenyListOutsidePrefix',
           effect: iam.Effect.DENY,
           principals: [new iam.AnyPrincipal()],
-          actions: ['s3:ListBucket', 's3:ListBucketVersions', 's3:ListBucketMultipartUploads'],
+          actions: ['s3:ListBucket', 's3:ListBucketVersions'],
           resources: [this.arn],
           // Also matches when no prefix is given, so listing the whole bucket is denied too.
           conditions: { StringNotLike: { 's3:prefix': `${app.prefix}*` } },
