@@ -20,3 +20,7 @@ cd <solution-dir>
 npm install
 npx cdk deploy
 ```
+
+## 许可证
+
+[MIT](LICENSE)
