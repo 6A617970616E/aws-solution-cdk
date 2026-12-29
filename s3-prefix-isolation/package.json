@@ -1,0 +1,24 @@
+{
+  "name": "s3-prefix-isolation",
+  "version": "1.0.0",
+  "private": true,
+  "description": "One S3 bucket, three access points, each locked to one prefix, verified on every policy change",
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "tsc --noEmit && node --import tsx --test test/*.test.ts",
+    "synth": "cdk synth -q",
+    "deploy": "cdk deploy",
+    "verify": "bash verify.sh",
+    "destroy": "cdk destroy"
+  },
+  "dependencies": {
+    "aws-cdk-lib": "^2.280.0",
+    "constructs": "^10.8.1"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.8",
+    "aws-cdk": "^2.1152.0",
+    "tsx": "^4.23.16",
+    "typescript": "^5.9.3"
+  }
+}
