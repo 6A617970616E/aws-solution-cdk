@@ -114,6 +114,21 @@ test('the verifier re-runs when only a policy changes', () => {
   assert.notEqual(hash(changed), hash(pristine));
 });
 
+test('demo mode adds example files and empties the bucket on destroy; retainData does neither', () => {
+  const counts = (retainData: boolean) => {
+    const stack = new PrefixIsolationStack(new cdk.App(), 'Test', { retainData });
+    const t = Template.fromStack(stack);
+    const deployments = Object.values<any>(t.findResources('Custom::CDKBucketDeployment'));
+    return {
+      files: deployments.flatMap((d) => d.Properties.SourceObjectKeys).length,
+      prune: deployments.some((d) => d.Properties.Prune !== false),
+      autoDelete: Object.keys(t.findResources('Custom::S3AutoDeleteObjects')).length,
+    };
+  };
+  assert.deepEqual(counts(false), { files: 3, prune: false, autoDelete: 1 });
+  assert.deepEqual(counts(true), { files: 0, prune: false, autoDelete: 0 });
+});
+
 test('rejects prefixes that would break isolation', () => {
   const app = (name: string, prefix: string): AppConfig => ({ name, prefix, permissions: ['read'] });
   assert.throws(() => synth([app('aa', 'data/'), app('bb', 'data/raw/')]), /overlaps/);

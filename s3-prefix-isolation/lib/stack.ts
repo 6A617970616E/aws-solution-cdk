@@ -4,6 +4,7 @@ import * as cdk from 'aws-cdk-lib';
 import * as iam from 'aws-cdk-lib/aws-iam';
 import * as lambda from 'aws-cdk-lib/aws-lambda';
 import * as s3 from 'aws-cdk-lib/aws-s3';
+import * as s3deploy from 'aws-cdk-lib/aws-s3-deployment';
 import * as triggers from 'aws-cdk-lib/triggers';
 import { Construct } from 'constructs';
 import { APPS, AppConfig, validateApps } from './apps';
@@ -11,7 +12,10 @@ import { PrefixAccessPoint } from './prefix-access-point';
 
 export interface PrefixIsolationStackProps extends cdk.StackProps {
   readonly apps?: readonly AppConfig[];
-  /** Keep the bucket and its data when the stack is deleted. Default: false (demo teardown). */
+  /**
+   * Keep the bucket and its data when the stack is deleted, and add no example files.
+   * Default: false (demo: example files on deploy, bucket emptied and deleted on destroy).
+   */
   readonly retainData?: boolean;
 }
 
@@ -28,7 +32,7 @@ export class PrefixIsolationStack extends cdk.Stack {
       encryption: s3.BucketEncryption.S3_MANAGED,
       enforceSSL: true,
       removalPolicy: retainData ? cdk.RemovalPolicy.RETAIN : cdk.RemovalPolicy.DESTROY,
-      autoDeleteObjects: !retainData,
+      autoDeleteObjects: !retainData, // empties the bucket on destroy, whoever put the files there
     });
 
     // Delegate access control to this account's access points, once; new apps never touch it.
@@ -57,6 +61,16 @@ export class PrefixIsolationStack extends cdk.Stack {
       return { app, ap };
     });
     new cdk.CfnOutput(this, 'BucketName', { value: bucket.bucketName });
+
+    if (!retainData) {
+      new s3deploy.BucketDeployment(this, 'ExampleFiles', {
+        destinationBucket: bucket,
+        sources: apps.map((app) =>
+          s3deploy.Source.data(`${app.prefix}example.txt`, `Example file of app "${app.name}"\n`),
+        ),
+        prune: false, // never delete files that were added by hand
+      });
+    }
 
     this.addVerification(bucket, accessPoints);
   }
